@@ -1,0 +1,18 @@
+name: Add issues to project board
+
+# Adds every newly opened issue to project board #4 at creation time. Needs a
+# repo secret PROJECT_TOKEN: a classic PAT with `project` + `repo` scopes
+# (GITHUB_TOKEN can't write to user-owned Projects v2). Without it the job
+# fails visibly.
+on:
+  issues:
+    types: [opened, transferred]
+
+jobs:
+  add-to-project:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/add-to-project@v2.0.1
+        with:
+          project-url: https://github.com/users/msdixon/projects/4
+          github-token: ${{ secrets.PROJECT_TOKEN }}
