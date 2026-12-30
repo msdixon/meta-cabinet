@@ -1,48 +1,51 @@
 # Security notes — site/
 
-## react-router (moderate, unresolved) — 2026-09-01
+## Open: findings with no safe fix yet — 2026-12-30
 
-`npm audit` reports 5 moderate findings (`react-router`, `react-router-dom`,
-`tinacms`, `@tinacms/app`, `@tinacms/cli`) that cannot be closed from this
-repo right now:
+`npm audit` still reports 12 entries in `site/`. They all trace back to two
+packages inside TinaCMS; the rest are parents listed because they depend on
+these:
 
-- [GHSA-wrjc-x8rr-h8h6](https://github.com/advisories/GHSA-wrjc-x8rr-h8h6) — open redirect via backslash in `<Link>`/`useNavigate`
-- [GHSA-337j-9hxr-rhxg](https://github.com/advisories/GHSA-337j-9hxr-rhxg) — arbitrary constructor injection via `deserializeErrors()` in SSR hydration
+- **zod 3.x** (high) — [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5),
+  memory exhaustion on oversized constrained collections. Fixed only in
+  zod 4.6.6+; `tinacms@3.15.4` and `@tinacms/cli@4.0.7` still depend on
+  zod 3. Astro's own copy (4.6.7) is not affected.
+- **katex** (low) — [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7),
+  trust bypass that needs an existing prototype pollution. Reached through
+  `tinacms → mermaid@11`, which resolves to katex 0.16.x; fixed after 0.18.1.
 
-Both are fixed upstream only in **react-router 7.18.0+**; the fix was never
-backported to the 6.x line. `tinacms@3.12.1` (the latest published release
-as of this writing — confirmed via `npm view tinacms version`) still pins
-`react-router-dom: ^6.30.3`, and `6.30.6` is itself the newest release
-react-router has ever published on its 6.x line (`npm view react-router
-dist-tags` → `version-6: 6.30.6`). So there is no in-range upgrade available
-until TinaCMS migrates its admin UI to react-router 7 — that's a real
-framework migration for them (v6 → v7 API changes), not a patch release.
+Both sit in the Tina CLI and `/admin` editor, not the public page. **Don't
+force either with `overrides`** without testing `/admin`: they cross breaking
+version lines that TinaCMS wasn't built against. **Don't run
+`npm audit fix --force`**: it proposes downgrading to `tinacms@1.2.1` and
+`@tinacms/cli@1.6.7`.
 
-**Do not force this with an `overrides` entry** (the way `cookie` is
-overridden below) without testing the live Tina admin flow first — the
-`/admin` UI is bundled into the deployed static site (see PR #1's notes),
-is compiled against react-router 6 APIs, and this environment has no
-`TINA_CLIENT_ID`/`TINA_TOKEN` to actually exercise it. An override could
-silently break CMS editing with nothing here to catch it.
+Re-check after each `tinacms` / `@tinacms/cli` bump.
 
-**Re-check periodically**: run `npm audit` in `site/` after any `tinacms`/
-`@tinacms/cli` bump, or check whether TinaCMS's `package.json` has moved off
-`react-router-dom: ^6.x`. Once it has, a plain `npm audit fix` should close
-these without an override.
+## Why each override and pin exists
 
-Full audit context: [PR #4](https://github.com/msdixon/meta-cabinet/pull/4)
-(closed 14 of the original 19 findings) and PR #1 (2026-08-04), which first
-flagged this residual set as "no forward fix published upstream yet — not
-fixable from this repo."
+| Entry in `package.json` | Why | Remove when |
+|---|---|---|
+| `cookie` (direct dependency) | Astro's build imports cookie 2.x by name. Without this, npm can hoist Express's 0.7.x over it and break the build. | Astro no longer needs it hoisted |
+| `domutils`, `css-what` | `astro → svgo@4.1.0 → css-select@6` pins vulnerable versions | svgo moves to `css-select ^7` |
+| `postcss-selector-parser` | `@tinacms/cli → @tailwindcss/typography` pins 6.0.10 | typography moves to 6.1.6+ |
+| `altair-express-middleware` | `@tinacms/cli` declares 7.x, which is vulnerable. The CLI no longer loads it. | the CLI drops it or moves to 8.5.8+ |
 
-**Recheck — 2026-09-14**: still blocked, no action taken. `tinacms` has
-published since (latest is now `3.14.0`, up from `3.12.1`), but
-`npm view tinacms dependencies.react-router-dom` and `npm view @tinacms/app
-dependencies.react-router-dom` both still resolve to `^6.30.3` — the pin
-described above hasn't moved. `npm audit` in `site/` still offers only
-`npm audit fix --force`, which downgrades to `tinacms@1.5.5`, confirming
-this is the same non-viable path as before. The advice above (don't force
-an `overrides` entry without testing `/admin`; re-check on future `tinacms`
-bumps) stands unchanged. Note `npm audit` currently reports other, unrelated
-findings (`astro`, `js-yaml`, `qs`, `sharp`, `svgo`) alongside this one —
-those are out of scope for this note and tracked separately.
+**Don't bring back a global `cookie` override.** react-router 7 needs cookie
+1.x, and forcing 2.x on it makes `tinacms build` fail with
+`No matching export ... for import "parse"`. Plain `astro build` doesn't catch
+this, so run `build:cms`, which is what Vercel runs.
+
+## Resolved: react-router — 2026-12-30
+
+GHSA-wrjc-x8rr-h8h6 and GHSA-337j-9hxr-rhxg (open since 2026-09-01) closed
+when TinaCMS moved to react-router 7 in the 3.15 line.
+
+## Testing a Tina bump without credentials
+
+- `npx tinacms build --local --skip-cloud-checks` bundles the admin UI and
+  regenerates `tina/__generated__`. Don't commit the `cacheDir` path it writes
+  into `client.ts`.
+- `TINA_CLIENT_ID=placeholder TINA_TOKEN=placeholder npm run build:cms` runs
+  the Vercel build command, but can't check login or cloud sync.
+- `npm run dev`, then edit and save a room at `/admin/index.html`.
