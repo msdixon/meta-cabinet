@@ -7,13 +7,13 @@
     })
     return str
   }
-  export type Maybe<T> = T | null;
-export type InputMaybe<T> = Maybe<T>;
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+  import type { TinaMarkdownContent } from 'tinacms/dist/rich-text';
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type Maybe<T> = T | null;
+export type InputMaybe<T> = Maybe<T>;
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
   ID: { input: string; output: string; }
@@ -24,6 +24,8 @@ export type Scalars = {
   /** References another document, used as a foreign key */
   Reference: { input: any; output: any; }
   JSON: { input: any; output: any; }
+  /** A rich-text document, renderable by TinaMarkdown */
+  RichText: { input: TinaMarkdownContent; output: TinaMarkdownContent; }
 };
 
 export type SystemInfo = {
@@ -335,7 +337,7 @@ export type Rooms = Node & Document & {
   liveUrl?: Maybe<Scalars['String']['output']>;
   anchor?: Maybe<Scalars['String']['output']>;
   rosterSections?: Maybe<Array<Maybe<RoomsRosterSections>>>;
-  body?: Maybe<Scalars['JSON']['output']>;
+  body?: Maybe<Scalars['RichText']['output']>;
   id: Scalars['ID']['output'];
   _sys: SystemInfo;
   _values: Scalars['JSON']['output'];
@@ -606,7 +608,7 @@ export type RoomsMutation = {
   liveUrl?: InputMaybe<Scalars['String']['input']>;
   anchor?: InputMaybe<Scalars['String']['input']>;
   rosterSections?: InputMaybe<Array<InputMaybe<RoomsRosterSectionsMutation>>>;
-  body?: InputMaybe<Scalars['JSON']['input']>;
+  body?: InputMaybe<Scalars['RichText']['input']>;
 };
 
 export type TranscriptEntriesMutation = {
@@ -625,68 +627,68 @@ export type TranscriptMutation = {
   note?: InputMaybe<Scalars['String']['input']>;
 };
 
-export type LandingPartsFragment = { __typename: 'Landing', mastheadKicker?: string | null, mastheadLocation?: string | null, mastheadMaintainedBy?: string | null, mastheadMaintainerUrl?: string | null, mastheadGithubUrl?: string | null, mastheadEst?: string | null, footerSig?: string | null, ledeAttribution?: { __typename: 'LandingLedeAttribution', prefix?: string | null, linkText?: string | null, linkUrl?: string | null, suffix?: string | null } | null, context?: { __typename: 'LandingContext', whatThisIsHeading?: string | null, whatThisIs?: Array<string | null> | null, collaborationHeading?: string | null, collaboration?: Array<string | null> | null, aiQuestionHeading?: string | null, aiQuestion?: Array<string | null> | null } | null, practiceGrid?: Array<{ __typename: 'LandingPracticeGrid', heading?: string | null, body?: string | null } | null> | null, footerLinks?: Array<{ __typename: 'LandingFooterLinks', label?: string | null, url?: string | null } | null> | null };
+export type LandingPartsFragment = { __typename: 'Landing', mastheadKicker: string | null, mastheadLocation: string | null, mastheadMaintainedBy: string | null, mastheadMaintainerUrl: string | null, mastheadGithubUrl: string | null, mastheadEst: string | null, footerSig: string | null, ledeAttribution: { __typename: 'LandingLedeAttribution', prefix: string | null, linkText: string | null, linkUrl: string | null, suffix: string | null } | null, context: { __typename: 'LandingContext', whatThisIsHeading: string | null, whatThisIs: Array<string | null> | null, collaborationHeading: string | null, collaboration: Array<string | null> | null, aiQuestionHeading: string | null, aiQuestion: Array<string | null> | null } | null, practiceGrid: Array<{ __typename: 'LandingPracticeGrid', heading: string | null, body: string | null } | null> | null, footerLinks: Array<{ __typename: 'LandingFooterLinks', label: string | null, url: string | null } | null> | null };
 
-export type RoomsPartsFragment = { __typename: 'Rooms', order: number, index?: string | null, titleMain: string, titleSuffix?: string | null, tag?: string | null, sub?: string | null, metaLine1?: string | null, metaLine2?: string | null, githubUrl?: string | null, liveUrl?: string | null, anchor?: string | null, body?: any | null, rosterSections?: Array<{ __typename: 'RoomsRosterSections', label?: string | null, members?: Array<{ __typename: 'RoomsRosterSectionsMembers', name?: string | null, role?: string | null } | null> | null } | null> | null };
+export type RoomsPartsFragment = { __typename: 'Rooms', order: number, index: string | null, titleMain: string, titleSuffix: string | null, tag: string | null, sub: string | null, metaLine1: string | null, metaLine2: string | null, githubUrl: string | null, liveUrl: string | null, anchor: string | null, body: TinaMarkdownContent | null, rosterSections: Array<{ __typename: 'RoomsRosterSections', label: string | null, members: Array<{ __typename: 'RoomsRosterSectionsMembers', name: string | null, role: string | null } | null> | null } | null> | null };
 
-export type TranscriptPartsFragment = { __typename: 'Transcript', sectionTitle?: string | null, sectionNote?: string | null, headerLabel?: string | null, source?: string | null, sourceUrl?: string | null, prompt?: string | null, note?: string | null, entries?: Array<{ __typename: 'TranscriptEntries', speaker?: string | null, text?: string | null } | null> | null };
+export type TranscriptPartsFragment = { __typename: 'Transcript', sectionTitle: string | null, sectionNote: string | null, headerLabel: string | null, source: string | null, sourceUrl: string | null, prompt: string | null, note: string | null, entries: Array<{ __typename: 'TranscriptEntries', speaker: string | null, text: string | null } | null> | null };
 
 export type LandingQueryVariables = Exact<{
-  relativePath: Scalars['String']['input'];
+  relativePath: string;
 }>;
 
 
-export type LandingQuery = { __typename?: 'Query', landing: { __typename: 'Landing', id: string, mastheadKicker?: string | null, mastheadLocation?: string | null, mastheadMaintainedBy?: string | null, mastheadMaintainerUrl?: string | null, mastheadGithubUrl?: string | null, mastheadEst?: string | null, footerSig?: string | null, _sys: { __typename?: 'SystemInfo', filename: string, basename: string, hasReferences?: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, ledeAttribution?: { __typename: 'LandingLedeAttribution', prefix?: string | null, linkText?: string | null, linkUrl?: string | null, suffix?: string | null } | null, context?: { __typename: 'LandingContext', whatThisIsHeading?: string | null, whatThisIs?: Array<string | null> | null, collaborationHeading?: string | null, collaboration?: Array<string | null> | null, aiQuestionHeading?: string | null, aiQuestion?: Array<string | null> | null } | null, practiceGrid?: Array<{ __typename: 'LandingPracticeGrid', heading?: string | null, body?: string | null } | null> | null, footerLinks?: Array<{ __typename: 'LandingFooterLinks', label?: string | null, url?: string | null } | null> | null } };
+export type LandingQuery = { landing: { __typename: 'Landing', id: string, mastheadKicker: string | null, mastheadLocation: string | null, mastheadMaintainedBy: string | null, mastheadMaintainerUrl: string | null, mastheadGithubUrl: string | null, mastheadEst: string | null, footerSig: string | null, _sys: { filename: string, basename: string, hasReferences: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, ledeAttribution: { __typename: 'LandingLedeAttribution', prefix: string | null, linkText: string | null, linkUrl: string | null, suffix: string | null } | null, context: { __typename: 'LandingContext', whatThisIsHeading: string | null, whatThisIs: Array<string | null> | null, collaborationHeading: string | null, collaboration: Array<string | null> | null, aiQuestionHeading: string | null, aiQuestion: Array<string | null> | null } | null, practiceGrid: Array<{ __typename: 'LandingPracticeGrid', heading: string | null, body: string | null } | null> | null, footerLinks: Array<{ __typename: 'LandingFooterLinks', label: string | null, url: string | null } | null> | null } };
 
 export type LandingConnectionQueryVariables = Exact<{
-  before?: InputMaybe<Scalars['String']['input']>;
-  after?: InputMaybe<Scalars['String']['input']>;
-  first?: InputMaybe<Scalars['Float']['input']>;
-  last?: InputMaybe<Scalars['Float']['input']>;
-  sort?: InputMaybe<Scalars['String']['input']>;
-  filter?: InputMaybe<LandingFilter>;
+  before?: string | null | undefined;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
+  last?: number | null | undefined;
+  sort?: string | null | undefined;
+  filter?: LandingFilter | null | undefined;
 }>;
 
 
-export type LandingConnectionQuery = { __typename?: 'Query', landingConnection: { __typename?: 'LandingConnection', totalCount: number, pageInfo: { __typename?: 'PageInfo', hasPreviousPage: boolean, hasNextPage: boolean, startCursor: string, endCursor: string }, edges?: Array<{ __typename?: 'LandingConnectionEdges', cursor: string, node?: { __typename: 'Landing', id: string, mastheadKicker?: string | null, mastheadLocation?: string | null, mastheadMaintainedBy?: string | null, mastheadMaintainerUrl?: string | null, mastheadGithubUrl?: string | null, mastheadEst?: string | null, footerSig?: string | null, _sys: { __typename?: 'SystemInfo', filename: string, basename: string, hasReferences?: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, ledeAttribution?: { __typename: 'LandingLedeAttribution', prefix?: string | null, linkText?: string | null, linkUrl?: string | null, suffix?: string | null } | null, context?: { __typename: 'LandingContext', whatThisIsHeading?: string | null, whatThisIs?: Array<string | null> | null, collaborationHeading?: string | null, collaboration?: Array<string | null> | null, aiQuestionHeading?: string | null, aiQuestion?: Array<string | null> | null } | null, practiceGrid?: Array<{ __typename: 'LandingPracticeGrid', heading?: string | null, body?: string | null } | null> | null, footerLinks?: Array<{ __typename: 'LandingFooterLinks', label?: string | null, url?: string | null } | null> | null } | null } | null> | null } };
+export type LandingConnectionQuery = { landingConnection: { totalCount: number, pageInfo: { hasPreviousPage: boolean, hasNextPage: boolean, startCursor: string, endCursor: string }, edges: Array<{ cursor: string, node: { __typename: 'Landing', id: string, mastheadKicker: string | null, mastheadLocation: string | null, mastheadMaintainedBy: string | null, mastheadMaintainerUrl: string | null, mastheadGithubUrl: string | null, mastheadEst: string | null, footerSig: string | null, _sys: { filename: string, basename: string, hasReferences: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, ledeAttribution: { __typename: 'LandingLedeAttribution', prefix: string | null, linkText: string | null, linkUrl: string | null, suffix: string | null } | null, context: { __typename: 'LandingContext', whatThisIsHeading: string | null, whatThisIs: Array<string | null> | null, collaborationHeading: string | null, collaboration: Array<string | null> | null, aiQuestionHeading: string | null, aiQuestion: Array<string | null> | null } | null, practiceGrid: Array<{ __typename: 'LandingPracticeGrid', heading: string | null, body: string | null } | null> | null, footerLinks: Array<{ __typename: 'LandingFooterLinks', label: string | null, url: string | null } | null> | null } | null } | null> | null } };
 
 export type RoomsQueryVariables = Exact<{
-  relativePath: Scalars['String']['input'];
+  relativePath: string;
 }>;
 
 
-export type RoomsQuery = { __typename?: 'Query', rooms: { __typename: 'Rooms', id: string, order: number, index?: string | null, titleMain: string, titleSuffix?: string | null, tag?: string | null, sub?: string | null, metaLine1?: string | null, metaLine2?: string | null, githubUrl?: string | null, liveUrl?: string | null, anchor?: string | null, body?: any | null, _sys: { __typename?: 'SystemInfo', filename: string, basename: string, hasReferences?: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, rosterSections?: Array<{ __typename: 'RoomsRosterSections', label?: string | null, members?: Array<{ __typename: 'RoomsRosterSectionsMembers', name?: string | null, role?: string | null } | null> | null } | null> | null } };
+export type RoomsQuery = { rooms: { __typename: 'Rooms', id: string, order: number, index: string | null, titleMain: string, titleSuffix: string | null, tag: string | null, sub: string | null, metaLine1: string | null, metaLine2: string | null, githubUrl: string | null, liveUrl: string | null, anchor: string | null, body: TinaMarkdownContent | null, _sys: { filename: string, basename: string, hasReferences: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, rosterSections: Array<{ __typename: 'RoomsRosterSections', label: string | null, members: Array<{ __typename: 'RoomsRosterSectionsMembers', name: string | null, role: string | null } | null> | null } | null> | null } };
 
 export type RoomsConnectionQueryVariables = Exact<{
-  before?: InputMaybe<Scalars['String']['input']>;
-  after?: InputMaybe<Scalars['String']['input']>;
-  first?: InputMaybe<Scalars['Float']['input']>;
-  last?: InputMaybe<Scalars['Float']['input']>;
-  sort?: InputMaybe<Scalars['String']['input']>;
-  filter?: InputMaybe<RoomsFilter>;
+  before?: string | null | undefined;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
+  last?: number | null | undefined;
+  sort?: string | null | undefined;
+  filter?: RoomsFilter | null | undefined;
 }>;
 
 
-export type RoomsConnectionQuery = { __typename?: 'Query', roomsConnection: { __typename?: 'RoomsConnection', totalCount: number, pageInfo: { __typename?: 'PageInfo', hasPreviousPage: boolean, hasNextPage: boolean, startCursor: string, endCursor: string }, edges?: Array<{ __typename?: 'RoomsConnectionEdges', cursor: string, node?: { __typename: 'Rooms', id: string, order: number, index?: string | null, titleMain: string, titleSuffix?: string | null, tag?: string | null, sub?: string | null, metaLine1?: string | null, metaLine2?: string | null, githubUrl?: string | null, liveUrl?: string | null, anchor?: string | null, body?: any | null, _sys: { __typename?: 'SystemInfo', filename: string, basename: string, hasReferences?: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, rosterSections?: Array<{ __typename: 'RoomsRosterSections', label?: string | null, members?: Array<{ __typename: 'RoomsRosterSectionsMembers', name?: string | null, role?: string | null } | null> | null } | null> | null } | null } | null> | null } };
+export type RoomsConnectionQuery = { roomsConnection: { totalCount: number, pageInfo: { hasPreviousPage: boolean, hasNextPage: boolean, startCursor: string, endCursor: string }, edges: Array<{ cursor: string, node: { __typename: 'Rooms', id: string, order: number, index: string | null, titleMain: string, titleSuffix: string | null, tag: string | null, sub: string | null, metaLine1: string | null, metaLine2: string | null, githubUrl: string | null, liveUrl: string | null, anchor: string | null, body: TinaMarkdownContent | null, _sys: { filename: string, basename: string, hasReferences: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, rosterSections: Array<{ __typename: 'RoomsRosterSections', label: string | null, members: Array<{ __typename: 'RoomsRosterSectionsMembers', name: string | null, role: string | null } | null> | null } | null> | null } | null } | null> | null } };
 
 export type TranscriptQueryVariables = Exact<{
-  relativePath: Scalars['String']['input'];
+  relativePath: string;
 }>;
 
 
-export type TranscriptQuery = { __typename?: 'Query', transcript: { __typename: 'Transcript', id: string, sectionTitle?: string | null, sectionNote?: string | null, headerLabel?: string | null, source?: string | null, sourceUrl?: string | null, prompt?: string | null, note?: string | null, _sys: { __typename?: 'SystemInfo', filename: string, basename: string, hasReferences?: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, entries?: Array<{ __typename: 'TranscriptEntries', speaker?: string | null, text?: string | null } | null> | null } };
+export type TranscriptQuery = { transcript: { __typename: 'Transcript', id: string, sectionTitle: string | null, sectionNote: string | null, headerLabel: string | null, source: string | null, sourceUrl: string | null, prompt: string | null, note: string | null, _sys: { filename: string, basename: string, hasReferences: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, entries: Array<{ __typename: 'TranscriptEntries', speaker: string | null, text: string | null } | null> | null } };
 
 export type TranscriptConnectionQueryVariables = Exact<{
-  before?: InputMaybe<Scalars['String']['input']>;
-  after?: InputMaybe<Scalars['String']['input']>;
-  first?: InputMaybe<Scalars['Float']['input']>;
-  last?: InputMaybe<Scalars['Float']['input']>;
-  sort?: InputMaybe<Scalars['String']['input']>;
-  filter?: InputMaybe<TranscriptFilter>;
+  before?: string | null | undefined;
+  after?: string | null | undefined;
+  first?: number | null | undefined;
+  last?: number | null | undefined;
+  sort?: string | null | undefined;
+  filter?: TranscriptFilter | null | undefined;
 }>;
 
 
-export type TranscriptConnectionQuery = { __typename?: 'Query', transcriptConnection: { __typename?: 'TranscriptConnection', totalCount: number, pageInfo: { __typename?: 'PageInfo', hasPreviousPage: boolean, hasNextPage: boolean, startCursor: string, endCursor: string }, edges?: Array<{ __typename?: 'TranscriptConnectionEdges', cursor: string, node?: { __typename: 'Transcript', id: string, sectionTitle?: string | null, sectionNote?: string | null, headerLabel?: string | null, source?: string | null, sourceUrl?: string | null, prompt?: string | null, note?: string | null, _sys: { __typename?: 'SystemInfo', filename: string, basename: string, hasReferences?: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, entries?: Array<{ __typename: 'TranscriptEntries', speaker?: string | null, text?: string | null } | null> | null } | null } | null> | null } };
+export type TranscriptConnectionQuery = { transcriptConnection: { totalCount: number, pageInfo: { hasPreviousPage: boolean, hasNextPage: boolean, startCursor: string, endCursor: string }, edges: Array<{ cursor: string, node: { __typename: 'Transcript', id: string, sectionTitle: string | null, sectionNote: string | null, headerLabel: string | null, source: string | null, sourceUrl: string | null, prompt: string | null, note: string | null, _sys: { filename: string, basename: string, hasReferences: boolean | null, breadcrumbs: Array<string>, path: string, relativePath: string, extension: string }, entries: Array<{ __typename: 'TranscriptEntries', speaker: string | null, text: string | null } | null> | null } | null } | null> | null } };
 
 export const LandingPartsFragmentDoc = gql`
     fragment LandingParts on Landing {
@@ -1020,5 +1022,7 @@ export const queries = (
   const requester = generateRequester(client)
   return getSdk(requester)
 }
+
+export type { Exact };
 
   
